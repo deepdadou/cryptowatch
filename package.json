@@ -1,0 +1,21 @@
+{
+  "name": "@mazhu/cryptowatch",
+  "version": "1.0.0",
+  "description": "加密货币价格监控 CLI，支持 Bark/IFTTT/Webhook 通知",
+  "main": "src/index.js",
+  "bin": {
+    "cryptowatch": "./bin/cryptowatch.js"
+  },
+  "scripts": {
+    "start": "node bin/cryptowatch.js",
+    "watch": "node bin/cryptowatch.js watch",
+    "test": "node bin/cryptowatch.js check"
+  },
+  "keywords": ["crypto", "price", "alert", "monitor", "bitcoin", "ethereum"],
+  "author": "Mike Wang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deepdadou/cryptowatch"
+  }
+}
