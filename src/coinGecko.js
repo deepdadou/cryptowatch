@@ -1,4 +1,4 @@
-const COINGECKO_API = 'https://api.coingecko.com/api/v3';
+const COINGECKO_API = process.env.COINGECKO_API_URL || 'https://api.coingecko.com/api/v3';
 
 // Map common symbols to CoinGecko IDs
 const COIN_ID_MAP = {
@@ -33,7 +33,7 @@ const COIN_ID_MAP = {
   AAVE: 'aave',
   MKR: 'maker',
   CRV: 'curve-dao-token',
- LDO: 'lido-dao',
+  LDO: 'lido-dao',
   RUNE: 'thorchain',
   THETA: 'theta-token',
   ALGO: 'algorand',
@@ -85,15 +85,35 @@ function getCoinId(symbol) {
   return COIN_ID_MAP[upper] || symbol.toLowerCase();
 }
 
+async function fetchWithRetry(url, retries = 3, delay = 1000) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      
+      const response = await fetch(url, { 
+        signal: controller.signal,
+        headers: { 'Accept': 'application/json' }
+      });
+      clearTimeout(timeout);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response;
+    } catch (error) {
+      if (i === retries - 1) throw error;
+      await new Promise(r => setTimeout(r, delay * (i + 1)));
+    }
+  }
+}
+
 async function getPrice(coin) {
   const id = getCoinId(coin);
   const url = `${COINGECKO_API}/simple/price?ids=${id}&vs_currencies=usd`;
   
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`API 返回错误: ${response.status}`);
-    }
+    const response = await fetchWithRetry(url);
     const data = await response.json();
     const price = data[id]?.usd;
     if (price === undefined) {
@@ -101,7 +121,10 @@ async function getPrice(coin) {
     }
     return { coin: coin.toUpperCase(), price, id };
   } catch (error) {
-    throw new Error(`获取 ${coin} 价格失败: ${error.message}`);
+    const msg = error.message.includes('abort') 
+      ? '请求超时，请检查网络连接' 
+      : error.message;
+    throw new Error(`获取 ${coin} 价格失败: ${msg}`);
   }
 }
 
@@ -110,10 +133,7 @@ async function getPrices(coins) {
   const url = `${COINGECKO_API}/simple/price?ids=${ids}&vs_currencies=usd`;
   
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`API 返回错误: ${response.status}`);
-    }
+    const response = await fetchWithRetry(url);
     const data = await response.json();
     const result = {};
     for (const coin of coins) {
@@ -125,7 +145,10 @@ async function getPrices(coins) {
     }
     return result;
   } catch (error) {
-    throw new Error(`批量获取价格失败: ${error.message}`);
+    const msg = error.message.includes('abort') 
+      ? '请求超时' 
+      : error.message;
+    throw new Error(`批量获取价格失败: ${msg}`);
   }
 }
 
