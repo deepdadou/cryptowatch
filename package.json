@@ -1,6 +1,6 @@
 {
   "name": "@mazhu/cryptowatch",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "加密货币价格监控 CLI，支持 Bark/IFTTT/Webhook 通知",
   "main": "src/index.js",
   "bin": {
