@@ -11,11 +11,24 @@
     "watch": "node bin/cryptowatch.js watch",
     "test": "node bin/cryptowatch.js check"
   },
-  "keywords": ["crypto", "price", "alert", "monitor", "bitcoin", "ethereum"],
+  "keywords": [
+    "crypto",
+    "price",
+    "alert",
+    "monitor",
+    "bitcoin",
+    "ethereum"
+  ],
   "author": "Mike Wang",
   "license": "MIT",
+  "dependencies": {
+    "commander": "^13.0.0"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/deepdadou/cryptowatch"
+  },
+  "dependencies": {
+    "commander": "^14.0.3"
   }
 }
